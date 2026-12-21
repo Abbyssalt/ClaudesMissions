@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Misión secreta</title><meta name="theme-color" content="#993556">
+<title>Misión secreta</title><meta name="theme-color" content="#FBF3EA">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%}
@@ -48,6 +48,7 @@ const RAW="W1siYSIsICJTYWx1ZGEgYSB1bmEgcGxhbnRhIl0sIFsiYSIsICJDYW1pbmEgY29tbyBwa
 const MIS=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(RAW),c=>c.charCodeAt(0))));
 const KINDS={e:"Espía",o:"Observación",p:"Palabras clave",a:"Actuación",k:"Amabilidad",d:"Mini desafío",c:"Creativo",s:"Sentidos",m:"Música",l:"Larga",x:"Exploración",f:"Fotógrafo secreto",h:"Coleccionista",t:"Detective",z:"Cocina rápida",q:"Contra el tiempo",g:"Gratitud",v:"Movimiento",i:"Idiomas",u:"Aprender",y:"Memoria",b:"Dibujo",r:"Artes",n:"Ciencia",j:"Historia"};
 const THEMES={
+"Gatito":{bg:"#FBF3EA",fg:"#3E2430",box:"#F3DCC6",acc:"#5A3442",on:"#FFF6EE",dc:"#EBCFB5",soft:"#6B4A55"},
 "Rosa":{bg:"#FBEAF0",fg:"#4B1528",box:"#F4C0D1",acc:"#993556",on:"#FFFFFF",dc:"#ED93B1",soft:"#72243E"},
 "Morado":{bg:"#26215C",fg:"#EEEDFE",box:"#3C3489",acc:"#AFA9EC",on:"#26215C",dc:"#534AB7",soft:"#CECBF6"},
 "Clasificado":{bg:"#FFFFFF",fg:"#191919",box:"#EFEFEF",acc:"#191919",on:"#FFFFFF",dc:"#D8D8D8",soft:"#5E5E5E"},
@@ -55,11 +56,12 @@ const THEMES={
 "Sobre manila":{bg:"#E9D7A8",fg:"#3B2A12",box:"#DCC48A",acc:"#A32D2D",on:"#FFFFFF",dc:"#CDB373",soft:"#5C4521"},
 "Noche espía":{bg:"#1B1D2E",fg:"#ECECF5",box:"#262A40",acc:"#F0997B",on:"#2A1208",dc:"#33385A",soft:"#B4B7CF"}};
 const KEY="mision-secreta-v1";
-const DEF={v:1,skip:0,shown:null,done:[],theme:"Rosa",hideOnOpen:true,off:[],showStats:true};
+const DEF={v:1,skip:0,shown:null,done:[],theme:"Gatito",hideOnOpen:true,off:[],showStats:true};
 let S;try{S={...DEF,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){S={...DEF}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=i=>document.getElementById(i);
 const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+if(!S.gatito){S.gatito=1;S.theme="Gatito";save()}
 if(!S.salt){S.salt=Math.floor(Math.random()*1e9);save()}
 const hash=(...n)=>{let h=2166136261;for(const c of n.join("|"))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 const key=()=>today()+":"+S.skip;
@@ -71,7 +73,7 @@ function current(){if(S.pick&&S.pick.k===key()&&MIS[S.pick.id]&&!S.off.includes(
  const id=pickNew();S.pick={k:key(),id};S.seen=[id,...(S.seen||[]).filter(x=>x!==id)].slice(0,15);save();return id}
 const isDone=id=>S.done.some(d=>d.day===today()&&d.id===id);
 function streak(){const days=new Set(S.done.map(d=>d.day));let t=today();if(!days.has(t))t--;let n=0;while(days.has(t)){n++;t--}return n}
-function paint(anim){const t=THEMES[S.theme]||THEMES.Rosa;for(const k in t)document.documentElement.style.setProperty("--"+k,t[k]);
+function paint(anim){const t=THEMES[S.theme]||THEMES.Gatito;for(const k in t)document.documentElement.style.setProperty("--"+k,t[k]);
  document.querySelector('meta[name=theme-color]').content=t.bg;
  const id=current(),shown=S.shown===key(),done=isDone(id);
  $("tag").textContent=done?"Cumplida ✓":"Nº "+(id+1);
@@ -109,7 +111,7 @@ $("expBtn").onclick=()=>sheet(c=>{const txt=JSON.stringify({app:"mision-secreta"
  const b=el("button","Copiar","pill");b.onclick=async()=>{try{await navigator.clipboard.writeText(txt);b.textContent="Copiado"}catch(e){ta.select();document.execCommand("copy");b.textContent="Copiado"}};c.append(b)});
 $("impBtn").onclick=()=>sheet(c=>{c.append(el("h2","Importar"),el("p","Pega aquí un texto exportado. Reemplaza tus datos actuales."));const ta=el("textarea");c.append(ta);const msg=el("p");
  const b=el("button","Importar","pill");b.onclick=()=>{try{const o=JSON.parse(ta.value);if(o.app!=="mision-secreta"||!Array.isArray(o.done))throw 0;
-  S={...DEF,skip:+o.skip||0,theme:THEMES[o.theme]?o.theme:"Rosa",hideOnOpen:o.hideOnOpen!==false,showStats:o.showStats!==false,off:Array.isArray(o.off)?o.off.filter(k=>KINDS[k]):[],
+  S={...DEF,skip:+o.skip||0,theme:THEMES[o.theme]?o.theme:"Gatito",hideOnOpen:o.hideOnOpen!==false,showStats:o.showStats!==false,off:Array.isArray(o.off)?o.off.filter(k=>KINDS[k]):[],
    done:o.done.filter(d=>Number.isInteger(d.id)&&MIS[d.id]&&Number.isInteger(d.day)).map(d=>({id:d.id,day:d.day}))};save();msg.textContent="Listo: "+S.done.length+" cumplidas.";paint()}catch(e){msg.textContent="Ese texto no sirve. Revisa que esté completo."}};c.append(b,msg)});
 if(S.hideOnOpen){S.shown=null;save()}
 paint();
