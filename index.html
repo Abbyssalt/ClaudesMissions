@@ -107,7 +107,7 @@ $("cfg").onclick=()=>sheet(c=>{c.append(el("h2","Ajustes"),el("div","Tema"));con
 $("listBtn").onclick=()=>sheet(c=>{c.append(el("h2","Cumplidas ("+S.done.length+")"));if(!S.done.length){c.append(el("p","Aún ninguna."));return}
  const ul=el("ul");S.done.forEach(d=>{const dt=new Date(d.day*864e5);ul.append(el("li",MIS[d.id][1]+" · "+dt.getUTCDate()+"/"+(dt.getUTCMonth()+1)))});c.append(ul)});
 $("expBtn").onclick=()=>sheet(c=>{const txt=JSON.stringify({app:"mision-secreta",...S,done:S.done.map(d=>({...d,texto:MIS[d.id][1]}))});
- c.append(el("h2","Exportar"),el("p","Copia esto y guárdalo, o pégaselo a Claude."));const ta=el("textarea");ta.value=txt;ta.readOnly=true;c.append(ta);
+ c.append(el("h2","Exportar"),el("p","Copia esto y guárdalo en un lugar seguro."));const ta=el("textarea");ta.value=txt;ta.readOnly=true;c.append(ta);
  const b=el("button","Copiar","pill");b.onclick=async()=>{try{await navigator.clipboard.writeText(txt);b.textContent="Copiado"}catch(e){ta.select();document.execCommand("copy");b.textContent="Copiado"}};c.append(b)});
 $("impBtn").onclick=()=>sheet(c=>{c.append(el("h2","Importar"),el("p","Pega aquí un texto exportado. Reemplaza tus datos actuales."));const ta=el("textarea");c.append(ta);const msg=el("p");
  const b=el("button","Importar","pill");b.onclick=()=>{try{const o=JSON.parse(ta.value);if(o.app!=="mision-secreta"||!Array.isArray(o.done))throw 0;
