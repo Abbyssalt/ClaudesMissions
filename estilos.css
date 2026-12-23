@@ -1,0 +1,67 @@
+/* Los colores vienen del tema elegido (temas.js) a través de estas variables:
+   --fondo --texto --caja --acento --sobreAcento --boton --suave */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: system-ui, -apple-system, Roboto, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  transition: background .2s;
+}
+
+/* ── Pantalla principal ── */
+.pantalla { max-width: 460px; margin: 0 auto; min-height: 100%; padding: 22px 20px 28px; display: flex; flex-direction: column; gap: 16px; }
+.arriba { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.botones-arriba { display: flex; gap: 10px; }
+.etiqueta { background: var(--acento); color: var(--sobreAcento); font-weight: 700; font-size: 17px; padding: 8px 14px; border-radius: 12px; }
+.redondo { border: 0; background: var(--boton); color: var(--texto); width: 48px; height: 48px; border-radius: 50%; font-size: 22px; cursor: pointer; }
+.caja { background: var(--caja); border-radius: 20px; padding: 20px; flex: 1; min-height: 260px; display: flex; flex-direction: column; gap: 12px; }
+.clasificada { font-size: 34px; font-weight: 700; margin: 0; }
+.mision { font-size: 30px; font-weight: 700; line-height: 1.25; margin: 0; }
+.tipo { font-size: 15px; color: var(--suave); }
+.barra { height: 15px; border-radius: 8px; background: var(--texto); }
+.principal { border: 0; background: var(--acento); color: var(--sobreAcento); height: 54px; border-radius: 999px; font-size: 18px; font-weight: 700; width: 100%; cursor: pointer; }
+.estadisticas { font-size: 16px; color: var(--suave); }
+.enlaces { display: flex; gap: 18px; justify-content: center; }
+.enlaces button { background: none; border: 0; color: var(--suave); font-size: 15px; text-decoration: underline; cursor: pointer; padding: 8px; }
+
+/* ── Panel que sube desde abajo (ajustes, cumplidas, exportar, importar) ── */
+.panel { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; z-index: 5; visibility: hidden; opacity: 0; transition: opacity .25s, visibility .25s; }
+.panel.abierto { visibility: visible; opacity: 1; }
+.hoja { background: var(--fondo); color: var(--texto); width: 100%; max-width: 460px; max-height: 88vh; overflow: auto; border-radius: 22px 22px 0 0; padding: 20px; display: flex; flex-direction: column; gap: 14px; transform: translateY(100%); transition: transform .3s ease-out; }
+.panel.abierto .hoja { transform: none; }
+.hoja h2 { margin: 0; font-size: 20px; }
+.fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 16px; }
+.opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.opcion { border: 2px solid var(--boton); background: var(--caja); color: var(--texto); border-radius: 999px; padding: 8px 12px; font-size: 14px; cursor: pointer; }
+.opcion[aria-pressed=true] { border-color: var(--texto); font-weight: 700; }
+.secundario { border: 2px solid var(--texto); background: none; color: var(--texto); height: 46px; border-radius: 999px; font-size: 16px; font-weight: 600; cursor: pointer; padding: 0 16px; }
+textarea { width: 100%; min-height: 110px; border-radius: 12px; border: 1px solid var(--boton); background: var(--caja); color: var(--texto); padding: 10px; font-size: 13px; }
+ul { margin: 0; padding-left: 18px; }
+li { margin: 6px 0; }
+input[type=checkbox] { width: 22px; height: 22px; }
+
+/* ── Animaciones ── */
+.etiqueta, .principal, .redondo, .caja, .opcion { transition: background .3s, color .3s, transform .15s; }
+.principal:active, .redondo:active, .opcion:active { transform: scale(.95); }
+
+/* El contenido de la caja aparece subiendo un poco */
+.entra { animation: subir .35s ease-out both; }
+.entra > *:nth-child(2) { animation: subir .35s .08s ease-out both; }
+@keyframes subir { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Al revelar, las barras de censura se borran una tras otra */
+.borrando .barra { transition: transform .3s ease-in, opacity .3s; transform: scaleX(0); transform-origin: left; opacity: 0; }
+.borrando .barra:nth-child(3) { transition-delay: .04s; }
+.borrando .barra:nth-child(4) { transition-delay: .08s; }
+.borrando .barra:nth-child(5) { transition-delay: .12s; }
+.borrando .barra:nth-child(6) { transition-delay: .16s; }
+.borrando .barra:nth-child(7) { transition-delay: .2s; }
+
+/* La etiqueta da un salto al cumplir */
+.salto { animation: salto .4s ease-out; }
+@keyframes salto { 0% { transform: scale(1); } 40% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
+/* Si el teléfono pide menos movimiento, sin animaciones */
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
